@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Agency Nexus — Command Center</title>
+
+  <!-- Google Fonts: Orbitron (display) + IBM Plex Mono (data/code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SCANLINE OVERLAY — ambient CRT texture
+  ═══════════════════════════════════════════════════════════════ -->
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════════ -->
+  <header class="nexus-header">
+    <div class="header-brand">
+      <div class="brand-icon" aria-hidden="true">⬡</div>
+      <div class="brand-text">
+        <span class="brand-title">THE AGENCY NEXUS</span>
+        <span class="brand-subtitle">Dual-Engine Business Intelligence Command Center</span>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <div class="status-dot-wrapper">
+        <span class="status-dot live" aria-hidden="true"></span>
+        <span class="status-label">LIVE FEED</span>
+      </div>
+      <div class="header-timestamp" id="liveTimestamp">--:--:--</div>
+    </div>
+
+    <nav class="header-engines">
+      <div class="engine-badge sentinel">
+        <span class="engine-dot"></span>
+        MARKET SENTINEL
+      </div>
+      <div class="engine-badge protector">
+        <span class="engine-dot"></span>
+        PROFIT PROTECTOR
+      </div>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       KPI RIBBON — Top strip of summary cards
+  ═══════════════════════════════════════════════════════════════ -->
+  <section class="kpi-ribbon" aria-label="Key Performance Indicators">
+
+    <div class="kpi-card" id="kpi-revenue">
+      <div class="kpi-label">TOTAL AGENCY REVENUE</div>
+      <div class="kpi-value" id="val-revenue">—</div>
+      <div class="kpi-sub">Monthly retainers across all clients</div>
+      <div class="kpi-bar-track"><div class="kpi-bar cyan" id="bar-revenue"></div></div>
+    </div>
+
+    <div class="kpi-card" id="kpi-profit">
+      <div class="kpi-label">NET AGENCY PROFIT</div>
+      <div class="kpi-value cyan" id="val-profit">—</div>
+      <div class="kpi-sub" id="sub-margin">Overall margin: —%</div>
+      <div class="kpi-bar-track"><div class="kpi-bar cyan" id="bar-profit"></div></div>
+    </div>
+
+    <div class="kpi-card danger-card" id="kpi-toxic">
+      <div class="kpi-label">⚠ TOXIC CLIENTS</div>
+      <div class="kpi-value crimson" id="val-toxic">—</div>
+      <div class="kpi-sub" id="sub-atrisk">At-risk clients: —</div>
+      <div class="kpi-bar-track"><div class="kpi-bar crimson" id="bar-toxic"></div></div>
+    </div>
+
+    <div class="kpi-card opportunity-card" id="kpi-opportunities">
+      <div class="kpi-label">⚡ ACTIVE OPPORTUNITIES</div>
+      <div class="kpi-value green" id="val-opportunities">—</div>
+      <div class="kpi-sub">Live market signals detected</div>
+      <div class="kpi-bar-track"><div class="kpi-bar green" id="bar-opp"></div></div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MAIN COMMAND GRID — Three-column layout
+  ═══════════════════════════════════════════════════════════════ -->
+  <main class="command-grid">
+
+    <!-- ── LEFT PANEL: Market Sentinel ─────────────────────────── -->
+    <section class="panel sentinel-panel" aria-label="Market Sentinel">
+      <div class="panel-header sentinel-header">
+        <div class="panel-title-group">
+          <span class="panel-icon sentinel-icon" aria-hidden="true">◈</span>
+          <div>
+            <h2 class="panel-title">MARKET SENTINEL</h2>
+            <p class="panel-subtitle">External Competitive Intelligence</p>
+          </div>
+        </div>
+        <div class="panel-badge green-badge" id="sentinel-count">— SIGNALS</div>
+      </div>
+
+      <!-- Alert Feed -->
+      <div class="alert-feed" id="sentinelFeed" role="list" aria-label="Market Opportunity Alerts">
+        <!-- Populated by script.js -->
+      </div>
+
+      <div class="panel-footer">
+        <span class="footer-note">Signals update every market cycle · <span class="green-text">Green = Act Now</span></span>
+      </div>
+    </section>
+
+    <!-- ── CENTER PANEL: Chart ──────────────────────────────────── -->
+    <section class="panel chart-panel" aria-label="Profitability Chart">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-icon" aria-hidden="true">◉</span>
+          <div>
+            <h2 class="panel-title">PROFITABILITY MATRIX</h2>
+            <p class="panel-subtitle">Retainer vs. Agency Cost per Client</p>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-dot cyan"></span><span>Retainer</span>
+          <span class="legend-dot crimson"></span><span>Agency Cost</span>
+          <span class="legend-dot white"></span><span>Net Profit</span>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="profitabilityChart" aria-label="Client profitability bar chart"></canvas>
+      </div>
+
+      <!-- Hour breakdown mini-table -->
+      <div class="hours-breakdown" id="hoursBreakdown">
+        <div class="hours-header">
+          <span>CLIENT</span>
+          <span>AM HRS</span>
+          <span>DESIGN</span>
+          <span>ADS</span>
+          <span>TOTAL</span>
+          <span>COST/RETAINER</span>
+        </div>
+        <!-- Rows injected by script.js -->
+      </div>
+    </section>
+
+    <!-- ── RIGHT PANEL: Profit Protector ───────────────────────── -->
+    <section class="panel protector-panel" aria-label="Profit Protector">
+      <div class="panel-header protector-header">
+        <div class="panel-title-group">
+          <span class="panel-icon protector-icon" aria-hidden="true">◎</span>
+          <div>
+            <h2 class="panel-title">PROFIT PROTECTOR</h2>
+            <p class="panel-subtitle">Internal Margin Intelligence</p>
+          </div>
+        </div>
+        <div class="panel-badge red-badge" id="protector-count">— CLIENTS</div>
+      </div>
+
+      <!-- Client Health Feed -->
+      <div class="client-feed" id="clientFeed" role="list" aria-label="Client Profitability Status">
+        <!-- Populated by script.js -->
+      </div>
+
+      <!-- Margin Health Summary -->
+      <div class="margin-summary">
+        <div class="margin-bar-label">
+          <span>AGENCY HEALTH SCORE</span>
+          <span id="healthScore">—%</span>
+        </div>
+        <div class="margin-bar-track">
+          <div class="margin-bar-fill" id="healthBar"></div>
+        </div>
+        <div class="margin-breakdown" id="marginBreakdown">
+          <!-- Injected by script.js -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════════ -->
+  <footer class="nexus-footer">
+    <span>THE AGENCY NEXUS v2.0</span>
+    <span class="footer-sep">|</span>
+    <span id="footerGenerated">Data generated: —</span>
+    <span class="footer-sep">|</span>
+    <span>Blended Cost Rate: <strong id="footerRate">—</strong>/hr</span>
+    <span class="footer-sep">|</span>
+    <span class="footer-copy">Built with Market Sentinel + Profit Protector Engines</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
